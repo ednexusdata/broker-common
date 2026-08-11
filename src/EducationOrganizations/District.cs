@@ -9,7 +9,8 @@ public class District
 
     public Address? Address { get; set; }
 
-    public string? Domain { get; set; }
+    public List<string> Domains { get; set; } = new();
+    public string? Domain => Domains.FirstOrDefault();
     public string TimeZone { get; set; } = TimeZoneInfo.Local.Id;
 
     public ICollection<School>? Schools { get; set; }
