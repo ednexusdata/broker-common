@@ -11,7 +11,10 @@
     <PackageReference Include="Microsoft.AspNetCore.Mvc" Version="2.3.*" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.*" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.*" />
-    <PackageReference Include="System.Security.Cryptography.Xml" Version="10.*" />
+    <!-- Exact floors, not 10.*: a floating version is packed as whatever it resolved to at the time, and connectors
+         take that lowest version. 10.0.13 fixes CVE-2026-70162, CVE-2026-84008, CVE-2026-96958/96959/96960. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.13" />
   </ItemGroup>
 
 </Project>
