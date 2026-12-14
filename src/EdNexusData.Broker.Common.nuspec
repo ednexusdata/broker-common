@@ -1,8 +1,11 @@
 <?xml version="1.0"?>
+<!-- Not used by `dotnet pack` (the csproj has no NuspecFile), which builds the package from the csproj. Kept in step
+     with the csproj in case it is packed directly: pass version/title/commit via NuspecProperties. The version is a
+     placeholder so it can never drift from the csproj <Version> that CI bumps. -->
 <package >
   <metadata>
     <id>EdNexusData.Broker.Common</id>
-    <version>0.1.102</version>
+    <version>$version$</version>
     <title>$title$</title>
     <authors>Makoa Jacobsen</authors>
     <owners>Education Nexus</owners>
@@ -10,17 +13,18 @@
     <repository type="git" url="https://github.com/ednexusdata/broker-common" commit="$commit$" />
     <dependencies>
       <group targetFramework="net10.0">
-        <dependency id="Microsoft.AspNetCore.Mvc" version="2.3.*" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.Extensions.DependencyInjection" version="10.*" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.Extensions.Logging.Console" version="10.*" exclude="Build,Analyzers" />
-        <dependency id="Ardalis.GuardClauses" version="4.0.1" exclude="Build,Analyzers" />
-        <dependency id="Ardalis.Result" version="4.1.0" exclude="Build,Analyzers" />
-        <dependency id="Ardalis.Specification" version="6.1.0" exclude="Build,Analyzers" />
-        <dependency id="MediatR" version="11.1.0" exclude="Build,Analyzers" />
+        <!-- Microsoft.AspNetCore.Mvc 2.3.* removed (GHSA-c35g-x539-955v, GHSA-ffhp-5cmr-mj35, GHSA-6527-9fp8-r4x6):
+             ASP.NET Core, DependencyInjection and Logging.Console come from the Microsoft.AspNetCore.App framework. -->
+        <dependency id="System.Security.Cryptography.Pkcs" version="10.0.13" exclude="Build,Analyzers" />
       </group>
     </dependencies>
+    <frameworkReferences>
+      <group targetFramework="net10.0">
+        <frameworkReference name="Microsoft.AspNetCore.App" />
+      </group>
+    </frameworkReferences>
   </metadata>
-   <files>
-     <file src="bin\Release\net10.0\EdNexusData.Broker.*.dll" target="lib\net10.0" />
+  <files>
+    <file src="bin\Release\net10.0\EdNexusData.Broker.*.dll" target="lib\net10.0" />
   </files>
 </package>

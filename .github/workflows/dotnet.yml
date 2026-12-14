@@ -23,14 +23,20 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+      # Pull requests only build, test and pack. Bumping, committing and publishing happen on pushes to main:
+      # a PR checkout is a detached merge commit, so `git push` cannot work there, and PRs must not publish packages.
       - name: Bump build version
+        if: github.event_name == 'push'
         id: bump
         uses: vers-one/dotnet-project-version-updater@v1.8
         with:
+          # Only the csproj: it is the sole source of the package version (dotnet pack does not use the .nuspec).
+          # Bumping several files independently let them drift apart, so newVersion no longer matched the package.
           file: |
-            "src/**/*.csproj", "src/**/*.nuspec", "src/**/AssemblyInfo.cs"
+            "src/**/*.csproj"
           version: bump-build
       - name: Commit build version
+        if: github.event_name == 'push'
         run: |
           git config user.name "GH Action ${{ github.actor }}"
           git config user.email "${{ github.actor }}@users.noreply.github.com"
@@ -52,9 +58,12 @@ jobs:
           name: EdNexusData.Broker.Common
           path: src/bin/Debug/net10.0/**/*
       - name: EdNexusData.Broker.Common - Package
-        run: dotnet pack -c Release -o "pack/" -property:commit=$COMMIT
+        # On push, pack with the exact version the bump step reported, so the file name always matches the push steps
+        # below. On a PR there is no bump, so the csproj <Version> is used.
+        run: dotnet pack -c Release -o "pack/" -property:commit=$COMMIT ${VERSION:+-property:Version=$VERSION}
         env:
           COMMIT: ${{ github.sha }}
+          VERSION: ${{ steps.bump.outputs.newVersion }}
         working-directory: src/
       - name: EdNexusData.Broker.Common - Upload package
         uses: actions/upload-artifact@v7
@@ -62,16 +71,20 @@ jobs:
           name: EdNexusData.Broker.Common.nupkg
           path: src/pack/**/*
       - name: EdNexusData.Broker.Common - Add Package Source
+        if: github.event_name == 'push'
         run: dotnet nuget add source --username USERNAME --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/ednexusdata/index.json"
         working-directory: src/
       - name: EdNexusData.Broker.Common - Publish Package
-        run: dotnet nuget push "pack/EdNexusData.Broker.Common.${{ steps.bump.outputs.newVersion }}.nupkg" --api-key ${{ secrets.GITHUB_TOKEN }} --source "github"
+        if: github.event_name == 'push'
+        run: dotnet nuget push "pack/EdNexusData.Broker.Common.${{ steps.bump.outputs.newVersion }}.nupkg" --api-key ${{ secrets.GITHUB_TOKEN }} --source "github" --skip-duplicate
         working-directory: src/
       - name: NuGet login (OIDC → temp API key)
+        if: github.event_name == 'push'
         uses: NuGet/login@v1
         id: login
         with:
           user: ${{ secrets.NUGET_USER }}
       - name: NuGet push
+        if: github.event_name == 'push'
         working-directory: src/
-        run: dotnet nuget push "pack/EdNexusData.Broker.Common.${{ steps.bump.outputs.newVersion }}.nupkg" --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json
+        run: dotnet nuget push "pack/EdNexusData.Broker.Common.${{ steps.bump.outputs.newVersion }}.nupkg" --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json --skip-duplicate
