@@ -8,7 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Mvc" Version="2.3.*" />
+    <!-- Use the ASP.NET Core 10 shared framework instead of the legacy Microsoft.AspNetCore.Mvc 2.3.x packages, which
+         pulled in Mvc.Core / Mvc.Formatters.Json / WebUtilities 2.3.x (GHSA-c35g-x539-955v, GHSA-ffhp-5cmr-mj35,
+         GHSA-6527-9fp8-r4x6). Only Microsoft.AspNetCore.Http and Mvc.Rendering are used; both ship in the framework. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.*" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.*" />
     <!-- Exact floors, not 10.*: a floating version is packed as whatever it resolved to at the time, and connectors
