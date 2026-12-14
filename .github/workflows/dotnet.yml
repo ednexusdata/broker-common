@@ -18,14 +18,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - name: Bump build version
         id: bump
-        uses: vers-one/dotnet-project-version-updater@v1.7
+        uses: vers-one/dotnet-project-version-updater@v1.8
         with:
           file: |
             "src/**/*.csproj", "src/**/*.nuspec", "src/**/AssemblyInfo.cs"
@@ -47,7 +47,7 @@ jobs:
         run: dotnet test --no-build --verbosity normal
         working-directory: src/
       - name: EdNexusData.Broker.Common - Upload a Build Artifact
-        uses: actions/upload-artifact@v4.3.1
+        uses: actions/upload-artifact@v7
         with:
           name: EdNexusData.Broker.Common
           path: src/bin/Debug/net10.0/**/*
@@ -57,7 +57,7 @@ jobs:
           COMMIT: ${{ github.sha }}
         working-directory: src/
       - name: EdNexusData.Broker.Common - Upload package
-        uses: actions/upload-artifact@v4.3.1
+        uses: actions/upload-artifact@v7
         with:
           name: EdNexusData.Broker.Common.nupkg
           path: src/pack/**/*
